@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediBill Finance</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Lato:wght@300;400;700&display=swap');
+:root{
+  --sw:250px;--bg:#f0f2f7;--sur:#fff;--sur2:#f8f9fc;--bdr:#e2e6f0;
+  --tx:#1a1f36;--mu:#6b7694;--ac:#2563eb;--acl:#eff6ff;
+  --gr:#059669;--grl:#ecfdf5;--rd:#dc2626;--rdl:#fef2f2;
+  --am:#d97706;--aml:#fffbeb;--pu:#7c3aed;--pul:#f5f3ff;
+  --sb:#1a1f36;--sbt:#a8b2d8;--r:12px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.05);
+  --shl:0 8px 32px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box}
+body{font-family:'Lato',sans-serif;background:var(--bg);color:var(--tx);margin:0}
+#sb{position:fixed;top:0;left:0;bottom:0;width:var(--sw);background:var(--sb);z-index:200;overflow-y:auto;display:flex;flex-direction:column}
+.sb-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff}
+.sb-logo-name span{color:#60a5fa}
+.sb-logo-sub{font-size:10px;color:var(--sbt);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.sb-sec{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:rgba(168,178,216,.4);padding:16px 16px 5px;font-weight:700}
+.sb-btn{display:flex;align-items:center;gap:9px;padding:8px 16px;margin:1px 8px;border-radius:8px;color:var(--sbt);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .15s;border:none;background:none;width:calc(100% - 16px);text-align:left}
+.sb-btn:hover{background:rgba(255,255,255,.06);color:#fff}
+.sb-btn.active{background:rgba(37,99,235,.25);color:#60a5fa}
+.sb-btn i{font-size:14px;width:16px;flex-shrink:0}
+.sb-foot{margin-top:auto;padding:16px;border-top:1px solid rgba(255,255,255,.07)}
+.sb-user{background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+#main{margin-left:var(--sw);min-height:100vh}
+.topbar{background:var(--sur);border-bottom:1px solid var(--bdr);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.topbar-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.pg{padding:24px 28px}
+.card{border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sh);background:var(--sur)}
+.card-hd{background:var(--sur);border-bottom:1px solid var(--bdr);padding:14px 18px;border-radius:var(--r) var(--r) 0 0;font-family:'Syne',sans-serif;font-weight:600;font-size:14px}
+.kpi{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shl)}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-i::after{background:linear-gradient(90deg,var(--gr),#34d399)}
+.kpi-e::after{background:linear-gradient(90deg,var(--rd),#f87171)}
+.kpi-p::after{background:linear-gradient(90deg,var(--ac),#60a5fa)}
+.kpi-c::after{background:linear-gradient(90deg,var(--am),#fcd34d)}
+.kpi-lb{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu);margin-bottom:8px}
+.kpi-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:500;line-height:1.1}
+.kpi-delta{font-size:12px;color:var(--mu);margin-top:6px;display:flex;align-items:center;gap:5px}
+.kpi-ico{position:absolute;right:16px;top:16px;font-size:28px;opacity:.08}
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px}
+.b-income,.b-received,.b-paid,.b-posted,.b-active,.b-revenue{background:var(--grl);color:var(--gr)}
+.b-expense,.b-cancelled,.b-voided,.b-inactive{background:var(--rdl);color:var(--rd)}
+.b-journal,.b-asset{background:var(--acl);color:var(--ac)}
+.b-pending{background:var(--aml);color:var(--am)}
+.b-equity,.b-consultation,.b-liability{background:var(--pul);color:var(--pu)}
+.b-client{background:var(--grl);color:var(--gr)}
+.b-insurance{background:var(--acl);color:var(--ac)}
+.b-other,.b-transfer,.b-bank,.b-cash{background:#f3f4f6;color:var(--mu)}
+.table{font-size:13px}
+.table thead th{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);border-bottom:2px solid var(--bdr);background:var(--sur2);padding:10px 12px}
+.table tbody td{padding:10px 12px;vertical-align:middle;border-bottom:1px solid var(--bdr)}
+.table tbody tr:last-child td{border-bottom:none}
+.table tbody tr:hover td{background:var(--sur2)}
+.table tbody tr.sel td{background:rgba(37,99,235,.08)!important}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.ti{color:var(--gr)}.te{color:var(--rd)}
+.btn-primary{background:var(--ac);border-color:var(--ac)}
+.btn-primary:hover{background:#1d4ed8;border-color:#1d4ed8}
+.btn-sm{font-size:12px;padding:4px 10px}
+.ic{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px}
+.form-label{font-size:12px;font-weight:700;color:var(--mu);letter-spacing:.5px;text-transform:uppercase}
+.form-control,.form-select{font-size:13px;border:1px solid var(--bdr);border-radius:8px;padding:8px 12px}
+.form-control:focus,.form-select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.modal-header{background:var(--sb);color:#fff;border-radius:var(--r) var(--r) 0 0}
+.modal-header .btn-close{filter:invert(1)}
+.modal-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700}
+.rh{text-align:center;padding:20px;border-bottom:2px solid var(--bdr);margin-bottom:16px}
+.rh-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800}
+.rh-sub{font-size:13px;color:var(--mu);margin-top:4px}
+.rl{display:flex;justify-content:space-between;padding:9px 12px;font-size:13.5px;border-bottom:1px solid var(--bdr)}
+.rl:last-child{border-bottom:none}
+.rg{font-weight:700;background:var(--sur2)}
+.rt{font-weight:800;font-size:14px;background:var(--acl);border-top:2px solid var(--ac);border-radius:0 0 8px 8px}
+.rs{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:14px 12px 6px;color:var(--ac)}
+#tc{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.tm{padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:var(--shl);animation:si .3s ease;display:flex;align-items:center;gap:8px;min-width:260px}
+.ts{background:var(--gr);color:#fff}.ter{background:var(--rd);color:#fff}.ti2{background:var(--ac);color:#fff}
+@keyframes si{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.progress{height:6px;border-radius:3px;background:var(--bdr)}
+.coa-grp{border:1px solid var(--bdr);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.coa-grp-hd{background:var(--sur2);padding:10px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px}
+.coa-row{padding:8px 16px;border-top:1px solid var(--bdr);font-size:13px;display:flex;align-items:center;justify-content:space-between;transition:background .1s}
+.coa-row:hover{background:var(--sur2)}
+.alert-fin{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px}
+.af-w{background:var(--aml);border:1px solid #fde68a;color:var(--am)}
+.af-s{background:var(--grl);border:1px solid #a7f3d0;color:var(--gr)}
+.af-i{background:var(--acl);border:1px solid #bfdbfe;color:var(--ac)}
+.empty{text-align:center;padding:48px 20px;color:var(--mu)}
+.empty i{font-size:42px;opacity:.3;display:block;margin-bottom:12px}
+.empty p{font-size:14px;margin:0}
+.fbar{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 18px;margin-bottom:18px}
+.loading{text-align:center;padding:60px;color:var(--mu)}
+.loading i{font-size:32px;animation:spin 1s linear infinite;display:block;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.vp{animation:fu .25s ease}
+#bulk-bar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:#1a1f36;color:#fff;padding:14px 22px;border-radius:50px;display:flex;align-items:center;gap:16px;box-shadow:0 8px 40px rgba(0,0,0,.4);z-index:800;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .25s;opacity:0;pointer-events:none;white-space:nowrap}
+#bulk-bar.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:all}
+.bb-cnt{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.bb-cnt em{background:var(--ac);color:#fff;border-radius:20px;padding:2px 10px;font-size:13px;font-style:normal;margin-right:4px}
+.bb-sep{width:1px;height:22px;background:rgba(255,255,255,.2)}
+.bb-del{background:var(--rd);color:#fff;border:none;padding:8px 20px;border-radius:30px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s,transform .1s}
+.bb-del:hover{background:#b91c1c;transform:scale(1.04)}
+.bb-can{background:rgba(255,255,255,.12);color:#fff;border:none;padding:8px 16px;border-radius:30px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.bb-can:hover{background:rgba(255,255,255,.22)}
+.cb{width:16px;height:16px;cursor:pointer;accent-color:var(--ac);flex-shrink:0}
+.th-cb,.td-cb{width:40px;text-align:center;vertical-align:middle}
+@media print{#sb,.topbar,.np{display:none!important}#main{margin-left:0}.card{box-shadow:none;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+
+<aside id="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-name">eServMD<span></span></div>
+    <div class="sb-logo-sub">Finance Management</div>
+  </div>
+  <nav style="flex:1">
+    <div class="sb-sec">Overview</div>
+    <button class="sb-btn" onclick="go('dashboard')"><i class="bi bi-grid-fill"></i>Dashboard</button>
+    <div class="sb-sec">Accounting</div>
+    <button class="sb-btn" onclick="go('income')"><i class="bi bi-arrow-up-circle-fill"></i>Income</button>
+    <button class="sb-btn" onclick="go('expenses')"><i class="bi bi-arrow-down-circle-fill"></i>Expenses</button>
+    <button class="sb-btn" onclick="go('transactions')"><i class="bi bi-arrow-left-right"></i>Transactions / GL</button>
+    <button class="sb-btn" onclick="go('coa')"><i class="bi bi-diagram-3-fill"></i>Chart of Accounts</button>
+    <div class="sb-sec">Banking</div>
+    <button class="sb-btn" onclick="go('bank')"><i class="bi bi-bank2"></i>Bank Accounts</button>
+    <button class="sb-btn" onclick="go('budgets')"><i class="bi bi-pie-chart-fill"></i>Budgets</button>
+    <div class="sb-sec">Reports</div>
+    <button class="sb-btn" onclick="go('rep-pnl')"><i class="bi bi-bar-chart-line-fill"></i>Profit &amp; Loss</button>
+    <button class="sb-btn" onclick="go('rep-income')"><i class="bi bi-receipt"></i>Income Report</button>
+    <button class="sb-btn" onclick="go('rep-expense')"><i class="bi bi-receipt-cutoff"></i>Expense Report</button>
+    <button class="sb-btn" onclick="go('rep-bs')"><i class="bi bi-clipboard-data-fill"></i>Balance Sheet</button>
+    <button class="sb-btn" onclick="go('rep-tb')"><i class="bi bi-table"></i>Trial Balance</button>
+    <button class="sb-btn" onclick="go('rep-cf')"><i class="bi bi-water"></i>Cash Flow</button>
+    <button class="sb-btn" onclick="go('rep-bva')"><i class="bi bi-bullseye"></i>Budget vs Actual</button>
+    <button class="sb-btn" onclick="go('rep-monthly')"><i class="bi bi-calendar3"></i>Monthly Summary</button>
+    <div class="sb-sec">Settings</div>
+    <button class="sb-btn" onclick="resetData()"><i class="bi bi-arrow-counterclockwise"></i>Reset Sample Data</button>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-av">A</div>
+      <div><div style="font-size:13px;font-weight:600;color:#fff">Admin User</div><div style="font-size:11px;color:var(--sbt)">Administrator</div></div>
+    </div>
+  </div>
+</aside>
+
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pg-title">Dashboard</div>
+    <div class="d-flex align-items-center gap-2" id="pg-acts"></div>
+  </div>
+  <div class="pg" id="pg-content"></div>
+</div>
+
+<div id="tc"></div>
+<div id="mc"></div>
+
+<div id="bulk-bar">
+  <div class="bb-cnt"><em id="bb-num">0</em>selected</div>
+  <div class="bb-sep"></div>
+  <button class="bb-del" onclick="bulkExec()"><i class="bi bi-trash3-fill"></i>Delete Selected</button>
+  <button class="bb-can" onclick="bulkClear()"><i class="bi bi-x-lg"></i>Cancel</button>
+</div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════
+// API CLIENT
+// ═══════════════════════════════════════════════════
+const API = {
+  base: '/api',
+  async get(path, params = {}) {
+    const qs = new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([,v])=>v))).toString();
+    const r = await fetch(`${this.base}${path}${qs?'?'+qs:''}`);
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+  async post(path, body) {
+    const r = await fetch(`${this.base}${path}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+  async put(path, body) {
+    const r = await fetch(`${this.base}${path}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+  async del(path) {
+    const r = await fetch(`${this.base}${path}`, { method:'DELETE' });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+};
+
+// ── In-memory cache (refreshed on each page load) ──
+const CACHE = { coa: [], bank: [] };
+
+async function loadCache() {
+  [CACHE.coa, CACHE.bank] = await Promise.all([API.get('/coa'), API.get('/bank')]);
+}
+
+function coaName(id) {
+  const a = CACHE.coa.find(x => x.id == id);
+  return a ? `[${a.code}] ${a.name}` : '—';
+}
+
+function coaOpts(type = null, lbl = '— Select Account —') {
+  const list = CACHE.coa.filter(a => a.status === 'active' && !a.grp && (!type || a.type === type));
+  return `<option value="">${lbl}</option>` + list.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
+}
+
+function bankOpts() {
+  return '<option value="">— Select Bank Account —</option>' + CACHE.bank.filter(b => b.status === 'active').map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+const ge = id => document.getElementById(id);
+const qs = (sel, ctx = document) => ctx.querySelector(sel);
+const qsa = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+const fmt = n => '$' + Math.abs(+n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const mn = m => ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m];
+const gref = p => `${p}-${Date.now()}`;
+
+function badge(txt, cls) {
+  const c = cls || ('b-' + (txt || '').replace(/ /g, '-'));
+  return `<span class="badge ${c}">${txt || ''}</span>`;
+}
+
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `tm ${type === 'success' ? 'ts' : type === 'error' ? 'ter' : 'ti2'}`;
+  const ico = type === 'success' ? 'check-circle-fill' : type === 'error' ? 'x-circle-fill' : 'info-circle-fill';
+  el.innerHTML = `<i class="bi bi-${ico}"></i>${msg}`;
+  ge('tc').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function loading() {
+  return `<div class="loading"><i class="bi bi-arrow-repeat"></i><p>Loading...</p></div>`;
+}
+
+async function resetData() {
+  if (!confirm('Reset ALL data to sample data?')) return;
+  try {
+    await API.post('/reset', {});
+    await loadCache();
+    toast('Data reset to sample data');
+    go(CUR);
+  } catch (e) { toast('Reset failed: ' + e.message, 'error'); }
+}
+
+let charts = {};
+function dChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+// ═══════════════════════════════════════════════════
+// BULK DELETE
+// ═══════════════════════════════════════════════════
+let BULK = { ctx: null, ids: new Set() };
+
+function bulkInit(ctx) { BULK.ctx = ctx; BULK.ids.clear(); bulkRefresh(); }
+
+function bulkRefresh() {
+  const n = BULK.ids.size;
+  ge('bb-num').textContent = n;
+  ge('bulk-bar').classList.toggle('show', n > 0);
+}
+
+function bulkToggle(id) {
+  const n = +id;
+  if (BULK.ids.has(n)) BULK.ids.delete(n); else BULK.ids.add(n);
+  const row = qs(`tr[data-id="${n}"]`);
+  if (row) row.classList.toggle('sel', BULK.ids.has(n));
+  const allCbs = qsa('.rcb'), sa = ge('sa-cb');
+  if (sa && allCbs.length) {
+    const checked = allCbs.filter(c => c.checked).length;
+    sa.indeterminate = checked > 0 && checked < allCbs.length;
+    sa.checked = checked === allCbs.length;
+  }
+  bulkRefresh();
+}
+
+function bulkAll(checked) {
+  qsa('.rcb').forEach(cb => {
+    cb.checked = checked;
+    const n = +cb.dataset.id;
+    if (checked) BULK.ids.add(n); else BULK.ids.delete(n);
+    const row = qs(`tr[data-id="${n}"]`);
+    if (row) row.classList.toggle('sel', checked);
+  });
+  const sa = ge('sa-cb');
+  if (sa) { sa.checked = checked; sa.indeterminate = false; }
+  bulkRefresh();
+}
+
+function bulkClear() {
+  BULK.ids.clear();
+  qsa('.rcb').forEach(cb => cb.checked = false);
+  qsa('tr.sel').forEach(r => r.classList.remove('sel'));
+  const sa = ge('sa-cb'); if (sa) { sa.checked = false; sa.indeterminate = false; }
+  bulkRefresh();
+}
+
+async function bulkExec() {
+  const ids = [...BULK.ids];
+  if (!ids.length) return;
+  const ctx = BULK.ctx;
+  const labels = { inc: 'income record', exp: 'expense record', txn: 'transaction', bank: 'bank account', coa: 'account', bud: 'budget entry' };
+  const lbl = labels[ctx] || 'record';
+  if (!confirm(`Delete ${ids.length} ${lbl}${ids.length > 1 ? 's' : ''}? Cannot be undone.`)) return;
+  const endpoints = { inc: '/income', exp: '/expense', txn: '/txn', bank: '/bank', coa: '/coa', bud: '/budget' };
+  try {
+    await API.post(`${endpoints[ctx]}/bulk-delete`, { ids });
+    await loadCache();
+    bulkClear();
+    toast(`${ids.length} record${ids.length > 1 ? 's' : ''} deleted`, 'info');
+    if (PAGES[CUR]) PAGES[CUR]();
+  } catch (e) { toast('Delete failed: ' + e.message, 'error'); }
+}
+
+function cbTH() { return `<th class="th-cb"><input type="checkbox" id="sa-cb" class="cb" onchange="bulkAll(this.checked)"></th>`; }
+function cbTD(id) { return `<td class="td-cb"><input type="checkbox" class="cb rcb" data-id="${id}" onchange="bulkToggle(${id})"></td>`; }
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+let CUR = 'dashboard';
+const PMETA = {
+  dashboard: { title: 'Dashboard', act: '' },
+  income: { title: 'Income Management', act: '<button class="btn btn-primary btn-sm" onclick="openIncModal()"><i class="bi bi-plus-lg me-1"></i>Add Income</button>' },
+  expenses: { title: 'Expense Management', act: '<button class="btn btn-primary btn-sm" onclick="openExpModal()"><i class="bi bi-plus-lg me-1"></i>Add Expense</button>' },
+  transactions: { title: 'General Ledger', act: '<button class="btn btn-primary btn-sm" onclick="openJrnModal()"><i class="bi bi-plus-lg me-1"></i>Journal Entry</button>' },
+  coa: { title: 'Chart of Accounts', act: '<button class="btn btn-primary btn-sm" onclick="openCOAModal()"><i class="bi bi-plus-lg me-1"></i>Add Account</button>' },
+  bank: { title: 'Bank Accounts', act: '<button class="btn btn-primary btn-sm" onclick="openBankModal()"><i class="bi bi-plus-lg me-1"></i>Add Account</button>' },
+  budgets: { title: 'Budget Management', act: '<button class="btn btn-primary btn-sm" onclick="openBudModal()"><i class="bi bi-plus-lg me-1"></i>Set Budget</button>' },
+  'rep-pnl': { title: 'Profit & Loss', act: '<button class="btn btn-outline-secondary btn-sm np" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>' },
+  'rep-income': { title: 'Income Report', act: '' },
+  'rep-expense': { title: 'Expense Report', act: '' },
+  'rep-bs': { title: 'Balance Sheet', act: '' },
+  'rep-tb': { title: 'Trial Balance', act: '' },
+  'rep-cf': { title: 'Cash Flow', act: '' },
+  'rep-bva': { title: 'Budget vs Actual', act: '' },
+  'rep-monthly': { title: 'Monthly Summary', act: '' },
+};
+
+const PAGES = {};
+
+async function go(page) {
+  CUR = page;
+  qsa('.sb-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${page}'`));
+  });
+  Object.keys(charts).forEach(dChart);
+  bulkClear(); BULK.ctx = null;
+  const m = PMETA[page] || {};
+  ge('pg-title').textContent = m.title || page;
+  ge('pg-acts').innerHTML = m.act || '';
+  setPG(loading());
+  if (PAGES[page]) await PAGES[page]();
+  else setPG('<div class="empty"><i class="bi bi-hammer"></i><p>Coming soon</p></div>');
+}
+
+function setPG(html) { ge('pg-content').innerHTML = `<div class="vp">${html}</div>`; }
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+PAGES.dashboard = async function() {
+  const now = new Date(), cy = now.getFullYear(), cm = now.getMonth() + 1;
+  const mm = String(cm).padStart(2, '0');
+  const pm = cm === 1 ? 12 : cm - 1, py = cm === 1 ? cy - 1 : cy;
+  const pmm = String(pm).padStart(2, '0');
+
+  const [incs, exps, buds, banks] = await Promise.all([
+    API.get('/income'),
+    API.get('/expense'),
+    API.get('/budget', { year: cy, month: cm }),
+    API.get('/bank')
+  ]);
+
+  const sI = (y, m) => incs.filter(i => i.status === 'received' && i.date.startsWith(`${y}-${String(m).padStart(2,'0')}`)).reduce((s, i) => s + i.amount, 0);
+  const sE = (y, m) => exps.filter(e => e.status === 'paid' && e.date.startsWith(`${y}-${String(m).padStart(2,'0')}`)).reduce((s, e) => s + e.amount, 0);
+  const ti = sI(cy, cm), te = sE(cy, cm), pi = sI(py, pm), np = ti - te;
+  const ytd = incs.filter(i => i.status === 'received' && i.date.startsWith(`${cy}-`)).reduce((s, i) => s + i.amount, 0);
+  const gr = pi > 0 ? (((ti - pi) / pi) * 100).toFixed(1) : 0;
+  const mg = ti > 0 ? ((np / ti) * 100).toFixed(1) : 0;
+
+  const tl = [], tI = [], tE = [], tP = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(cy, cm - 1 - i, 1), y = d.getFullYear(), mo = d.getMonth() + 1;
+    tl.push(mn(mo) + ' ' + y);
+    const a = sI(y, mo), b = sE(y, mo);
+    tI.push(a); tE.push(b); tP.push(a - b);
+  }
+
+  const ec = {};
+  exps.filter(e => e.status === 'paid' && e.date.startsWith(`${cy}-${mm}`)).forEach(e => {
+    const n = coaName(e.cat_id); ec[n] = (ec[n] || 0) + e.amount;
+  });
+
+  const pend = incs.filter(i => i.status === 'pending').reduce((s, i) => s + i.amount, 0);
+  const recent = [...incs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  const incM = incs.filter(i => i.status === 'received' && i.date.startsWith(`${cy}-${mm}`));
+  const ins = incM.filter(i => i.src_type === 'insurance').reduce((s, i) => s + i.amount, 0);
+  const cli = incM.filter(i => i.src_type === 'client').reduce((s, i) => s + i.amount, 0);
+  const con = incM.filter(i => i.src_type === 'consultation').reduce((s, i) => s + i.amount, 0);
+
+  let bvaHtml = '';
+  buds.slice(0, 5).forEach(b => {
+    const ym = `${cy}-${mm}`;
+    const ac = b.aid <= 28
+      ? incs.filter(i => i.acc_id === b.aid && i.date.startsWith(ym)).reduce((s, i) => s + i.amount, 0)
+      : exps.filter(e => e.cat_id === b.aid && e.date.startsWith(ym)).reduce((s, e) => s + e.amount, 0);
+    const pct = b.amount > 0 ? Math.min((ac / b.amount) * 100, 120) : 0;
+    const col = ac > b.amount ? 'danger' : ac / b.amount > .9 ? 'warning' : 'success';
+    bvaHtml += `<div class="mb-3"><div class="d-flex justify-content-between mb-1"><span style="font-size:12px;font-weight:600">${coaName(b.aid).replace(/\[.*?\] /,'')}</span><span class="mono" style="font-size:11px;color:var(--mu)">${fmt(ac)} / ${fmt(b.amount)}</span></div><div class="progress"><div class="progress-bar bg-${col}" style="width:${pct}%"></div></div></div>`;
+  });
+
+  setPG(`
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="kpi kpi-i"><div class="kpi-ico"><i class="bi bi-arrow-up-circle"></i></div><div class="kpi-lb">Monthly Revenue</div><div class="kpi-val ti">${fmt(ti)}</div><div class="kpi-delta"><span class="badge ${+gr >= 0 ? 'b-received' : 'b-cancelled'}">${gr >= 0 ? '▲' : '▼'}${Math.abs(gr)}%</span> vs last month</div></div></div>
+    <div class="col-md-3"><div class="kpi kpi-e"><div class="kpi-ico"><i class="bi bi-arrow-down-circle"></i></div><div class="kpi-lb">Monthly Expenses</div><div class="kpi-val te">${fmt(te)}</div><div class="kpi-delta"><span class="badge b-pending">Current Month</span></div></div></div>
+    <div class="col-md-3"><div class="kpi kpi-p"><div class="kpi-ico"><i class="bi bi-graph-up-arrow"></i></div><div class="kpi-lb">Net Profit</div><div class="kpi-val" style="color:var(--ac)">${fmt(np)}</div><div class="kpi-delta"><span class="badge b-journal">${mg}% margin</span></div></div></div>
+    <div class="col-md-3"><div class="kpi kpi-c"><div class="kpi-ico"><i class="bi bi-bank2"></i></div><div class="kpi-lb">YTD Revenue</div><div class="kpi-val">${fmt(ytd)}</div><div class="kpi-delta"><span class="badge b-received">YTD ${cy}</span></div></div></div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-8"><div class="card h-100"><div class="card-hd">Revenue vs Expenses — 12 Month Trend</div><div class="card-body"><canvas id="trendC" style="max-height:260px"></canvas></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-hd">Expense Breakdown — ${mn(cm)} ${cy}</div><div class="card-body"><canvas id="pieC" style="max-height:260px"></canvas></div></div></div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card"><div class="card-hd">Monthly P&L</div><div class="card-body p-0" id="pnl-mini">
+      <div class="rl"><span>Insurance Billing</span><span class="mono ti">${fmt(ins)}</span></div>
+      <div class="rl"><span>Client Billing</span><span class="mono ti">${fmt(cli)}</span></div>
+      <div class="rl"><span>Consultation</span><span class="mono ti">${fmt(con)}</span></div>
+      <div class="rl rg"><span>Total Revenue</span><span class="mono ti">${fmt(ti)}</span></div>
+      <div class="rl"><span>Total Expenses</span><span class="mono te">(${fmt(te)})</span></div>
+      <div class="rl rt"><span>Net Profit</span><span class="mono" style="color:var(--ac);font-size:15px">${fmt(np)}</span></div>
+    </div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-hd">Budget vs Actual — ${mn(cm)}</div><div class="card-body">${bvaHtml || '<div class="empty" style="padding:20px"><i class="bi bi-bullseye"></i><p>No budgets set</p></div>'}</div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-hd">Alerts</div><div class="card-body">
+      ${pend > 0 ? `<div class="alert-fin af-i"><i class="bi bi-info-circle-fill"></i><div><strong>Pending Income</strong><br>${incs.filter(i => i.status === 'pending').length} records — ${fmt(pend)}</div></div>` : ''}
+      <div class="alert-fin af-s"><i class="bi bi-check-circle-fill"></i><div><strong>SQLite Active</strong><br>Data persisted in database</div></div>
+      <div class="alert-fin af-w"><i class="bi bi-server"></i><div><strong>Node.js Backend</strong><br>Railway deployment ready</div></div>
+    </div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd d-flex justify-content-between align-items-center">Recent Income<button class="btn btn-sm btn-outline-primary" onclick="go('income')">View All</button></div>
+    <div class="table-responsive"><table class="table mb-0">
+      <thead><tr><th>Date</th><th>Reference</th><th>Source</th><th>Client</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+      <tbody>${recent.map(r => `<tr><td class="mono">${r.date}</td><td class="mono" style="color:var(--ac)">${r.ref}</td><td>${badge(r.src_type, 'b-' + r.src_type)}</td><td>${r.client || '—'}</td><td class="text-end mono ti">${fmt(r.amount)}</td><td>${badge(r.status, 'b-' + r.status)}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </div>`);
+
+  dChart('trend');
+  charts.trend = new Chart(ge('trendC').getContext('2d'), {
+    data: { labels: tl, datasets: [
+      { type:'bar', label:'Revenue', data:tI, backgroundColor:'rgba(5,150,105,.65)', borderRadius:5 },
+      { type:'bar', label:'Expenses', data:tE, backgroundColor:'rgba(220,38,38,.55)', borderRadius:5 },
+      { type:'line', label:'Net Profit', data:tP, borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,.08)', borderWidth:2.5, pointRadius:3, tension:.4, fill:true }
+    ]},
+    options: { responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{font:{size:11},usePointStyle:true}}}, scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45}},y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:10},callback:v=>'$'+(v/1000).toFixed(0)+'K'}}}}
+  });
+
+  dChart('pie');
+  const pl = Object.keys(ec), pd = Object.values(ec);
+  if (pl.length) charts.pie = new Chart(ge('pieC').getContext('2d'), {
+    type: 'doughnut',
+    data: { labels: pl, datasets: [{ data: pd, backgroundColor: ['#2563eb','#059669','#dc2626','#d97706','#7c3aed','#0891b2','#65a30d'], borderWidth:0, spacing:2, hoverOffset:6 }] },
+    options: { responsive:true, cutout:'65%', plugins:{legend:{position:'bottom',labels:{font:{size:11},usePointStyle:true}}} }
+  });
+  else ge('pieC').parentElement.innerHTML = '<div class="empty"><i class="bi bi-pie-chart"></i><p>No expense data this month</p></div>';
+};
+
+// ═══════════════════════════════════════════════════
+// INCOME
+// ═══════════════════════════════════════════════════
+let incFilter = {};
+async function showIncome(f) {
+  if (f !== undefined) incFilter = f;
+  bulkInit('inc');
+  const data = await API.get('/income', incFilter);
+  const total = data.reduce((s, i) => s + i.amount, 0);
+  const recv = data.filter(i => i.status === 'received').reduce((s, i) => s + i.amount, 0);
+  const pend = data.filter(i => i.status === 'pending').reduce((s, i) => s + i.amount, 0);
+
+  let rows = data.length
+    ? data.map(i => `<tr data-id="${i.id}">${cbTD(i.id)}<td class="mono">${i.date}</td><td class="mono" style="color:var(--ac)">${i.ref}</td><td>${badge(i.src_type,'b-'+i.src_type)}</td><td>${i.client||'—'}</td><td style="font-size:11px;color:var(--mu)">${coaName(i.acc_id)}</td><td style="font-size:11px">${(i.method||'').replace(/_/g,' ')}</td><td class="text-end mono ti">${fmt(i.amount)}</td><td>${badge(i.status,'b-'+i.status)}</td><td class="np"><div class="d-flex gap-1"><button class="btn btn-sm btn-outline-primary ic" onclick="openIncModal(${i.id})"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger ic" onclick="delInc(${i.id})"><i class="bi bi-trash"></i></button></div></td></tr>`).join('')
+    : `<tr><td colspan="10"><div class="empty"><i class="bi bi-arrow-up-circle"></i><p>No income records found</p></div></td></tr>`;
+
+  setPG(`
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="kpi kpi-i"><div class="kpi-lb">Total Listed</div><div class="kpi-val ti">${fmt(total)}</div></div></div>
+    <div class="col-md-4"><div class="kpi kpi-p"><div class="kpi-lb">Received</div><div class="kpi-val">${fmt(recv)}</div></div></div>
+    <div class="col-md-4"><div class="kpi"><div class="kpi-lb">Pending</div><div class="kpi-val" style="color:var(--am)">${fmt(pend)}</div></div></div>
+  </div>
+  <div class="fbar np">
+    <div class="row g-2 align-items-end">
+      <div class="col-auto"><label class="form-label mb-1">From</label><input type="date" id="if-fr" class="form-control form-control-sm" value="${incFilter.fr||''}"></div>
+      <div class="col-auto"><label class="form-label mb-1">To</label><input type="date" id="if-to" class="form-control form-control-sm" value="${incFilter.to||''}"></div>
+      <div class="col-auto"><label class="form-label mb-1">Source</label><select id="if-src" class="form-select form-select-sm"><option value="">All</option><option value="insurance">Insurance</option><option value="client">Client</option><option value="consultation">Consultation</option><option value="other">Other</option></select></div>
+      <div class="col-auto"><label class="form-label mb-1">Status</label><select id="if-st" class="form-select form-select-sm"><option value="">All</option><option value="received">Received</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option></select></div>
+      <div class="col-auto"><label class="form-label mb-1">&nbsp;</label><div><button class="btn btn-sm btn-primary d-block" onclick="showIncome({fr:ge('if-fr').value,to:ge('if-to').value,src:ge('if-src').value,st:ge('if-st').value})">Filter</button></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="d-flex align-items-center justify-content-between px-3 py-2" style="background:var(--sur2);border-bottom:1px solid var(--bdr);border-radius:var(--r) var(--r) 0 0">
+      <span style="font-size:13px;color:var(--mu)">${data.length} record${data.length !== 1 ? 's' : ''}</span>
+      <span style="font-size:12px;color:var(--mu)"><i class="bi bi-info-circle me-1"></i>Check rows to bulk delete</span>
+    </div>
+    <div class="table-responsive"><table class="table mb-0">
+      <thead><tr>${cbTH()}<th>Date</th><th>Reference</th><th>Source</th><th>Client</th><th>Account</th><th>Method</th><th class="text-end">Amount</th><th>Status</th><th class="np">Actions</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`);
+  setTimeout(() => {
+    if (incFilter.src && ge('if-src')) ge('if-src').value = incFilter.src;
+    if (incFilter.st && ge('if-st')) ge('if-st').value = incFilter.st;
+  }, 0);
+}
+PAGES.income = () => showIncome({});
+
+async function openIncModal(id = null) {
+  let d = { date: new Date().toISOString().slice(0,10), src_type:'insurance', status:'received', method:'bank_transfer' };
+  if (id) d = await API.get(`/income/${id}`).catch(() => d) || (await API.get('/income')).find(i => i.id === id) || d;
+
+  ge('mc').innerHTML = `<div class="modal fade" id="dm" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">${id?'Edit':'Add'} Income</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-md-4"><label class="form-label">Date *</label><input type="date" id="m-dt" class="form-control" value="${d.date||''}"></div>
+      <div class="col-md-4"><label class="form-label">Source *</label><select id="m-src" class="form-select"><option value="insurance" ${d.src_type==='insurance'?'selected':''}>Insurance</option><option value="client" ${d.src_type==='client'?'selected':''}>Client</option><option value="consultation" ${d.src_type==='consultation'?'selected':''}>Consultation</option><option value="other" ${d.src_type==='other'?'selected':''}>Other</option></select></div>
+      <div class="col-md-4"><label class="form-label">Amount *</label><input type="number" step="0.01" id="m-amt" class="form-control" value="${d.amount||''}" placeholder="0.00"></div>
+      <div class="col-md-6"><label class="form-label">Client / Payer</label><input type="text" id="m-cli" class="form-control" value="${d.client||''}" placeholder="Client or insurer name"></div>
+      <div class="col-md-6"><label class="form-label">Invoice #</label><input type="text" id="m-inv" class="form-control" value="${d.invoice||''}" placeholder="INV-XXXX"></div>
+      <div class="col-md-6"><label class="form-label">Revenue Account *</label><select id="m-acc" class="form-select">${coaOpts('revenue')}</select></div>
+      <div class="col-md-6"><label class="form-label">Bank Account</label><select id="m-bnk" class="form-select">${bankOpts()}</select></div>
+      <div class="col-md-6"><label class="form-label">Payment Method</label><select id="m-mth" class="form-select"><option value="bank_transfer" ${d.method==='bank_transfer'?'selected':''}>Bank Transfer</option><option value="check" ${d.method==='check'?'selected':''}>Check</option><option value="cash" ${d.method==='cash'?'selected':''}>Cash</option><option value="online" ${d.method==='online'?'selected':''}>Online</option><option value="insurance_claim" ${d.method==='insurance_claim'?'selected':''}>Insurance Claim</option></select></div>
+      <div class="col-md-6"><label class="form-label">Status *</label><select id="m-st" class="form-select"><option value="received" ${d.status==='received'?'selected':''}>Received</option><option value="pending" ${d.status==='pending'?'selected':''}>Pending</option><option value="cancelled" ${d.status==='cancelled'?'selected':''}>Cancelled</option></select></div>
+      <div class="col-12"><label class="form-label">Description</label><textarea id="m-dsc" class="form-control" rows="2">${d.desc||''}</textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" onclick="saveInc(${id||'null'})">Save Income</button></div>
+  </div></div></div>`;
+  setTimeout(() => {
+    if (d.acc_id) ge('m-acc').value = d.acc_id;
+    if (d.bank_id) ge('m-bnk').value = d.bank_id;
+    new bootstrap.Modal(ge('dm')).show();
+  }, 10);
+}
+
+async function saveInc(id) {
+  const dt = ge('m-dt').value, amt = parseFloat(ge('m-amt').value), acc = parseInt(ge('m-acc').value);
+  if (!dt || !amt || amt <= 0 || !acc) { toast('Fill required fields', 'error'); return; }
+  const body = { date:dt, src_type:ge('m-src').value, client:ge('m-cli').value, amount:amt, acc_id:acc, bank_id:parseInt(ge('m-bnk').value)||null, method:ge('m-mth').value, status:ge('m-st').value, desc:ge('m-dsc').value, invoice:ge('m-inv').value };
+  try {
+    if (id) await API.put(`/income/${id}`, body); else await API.post('/income', body);
+    bootstrap.Modal.getInstance(ge('dm')).hide();
+    toast(id ? 'Income updated' : 'Income added');
+    showIncome();
+  } catch (e) { toast('Save failed: ' + e.message, 'error'); }
+}
+
+async function delInc(id) {
+  if (!confirm('Delete this income record?')) return;
+  await API.del(`/income/${id}`);
+  toast('Deleted', 'info');
+  showIncome();
+}
+
+// ═══════════════════════════════════════════════════
+// EXPENSES
+// ═══════════════════════════════════════════════════
+let expFilter = {};
+async function showExpenses(f) {
+  if (f !== undefined) expFilter = f;
+  bulkInit('exp');
+  const data = await API.get('/expense', expFilter);
+  const total = data.reduce((s, e) => s + e.amount, 0);
+  const paid = data.filter(e => e.status === 'paid').reduce((s, e) => s + e.amount, 0);
+
+  let rows = data.length
+    ? data.map(e => `<tr data-id="${e.id}">${cbTD(e.id)}<td class="mono">${e.date}</td><td class="mono" style="color:var(--ac)">${e.ref}</td><td style="font-size:11px">${coaName(e.cat_id)}</td><td>${e.vendor||'—'}</td><td style="font-size:11px">${(e.method||'').replace(/_/g,' ')}</td><td class="text-end mono te">${fmt(e.amount)}</td><td>${badge(e.status,'b-'+e.status)}</td><td><div class="d-flex gap-1"><button class="btn btn-sm btn-outline-primary ic" onclick="openExpModal(${e.id})"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger ic" onclick="delExp(${e.id})"><i class="bi bi-trash"></i></button></div></td></tr>`).join('')
+    : `<tr><td colspan="9"><div class="empty"><i class="bi bi-arrow-down-circle"></i><p>No expense records found</p></div></td></tr>`;
+
+  setPG(`
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="kpi kpi-e"><div class="kpi-lb">Total Listed</div><div class="kpi-val te">${fmt(total)}</div></div></div>
+    <div class="col-md-4"><div class="kpi kpi-p"><div class="kpi-lb">Paid</div><div class="kpi-val">${fmt(paid)}</div></div></div>
+    <div class="col-md-4"><div class="kpi"><div class="kpi-lb">Pending</div><div class="kpi-val" style="color:var(--am)">${fmt(total-paid)}</div></div></div>
+  </div>
+  <div class="fbar">
+    <div class="row g-2 align-items-end">
+      <div class="col-auto"><label class="form-label mb-1">From</label><input type="date" id="ef-fr" class="form-control form-control-sm" value="${expFilter.fr||''}"></div>
+      <div class="col-auto"><label class="form-label mb-1">To</label><input type="date" id="ef-to" class="form-control form-control-sm" value="${expFilter.to||''}"></div>
+      <div class="col-auto"><label class="form-label mb-1">Status</label><select id="ef-st" class="form-select form-select-sm"><option value="">All</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option></select></div>
+      <div class="col-auto"><label class="form-label mb-1">&nbsp;</label><div><button class="btn btn-sm btn-primary d-block" onclick="showExpenses({fr:ge('ef-fr').value,to:ge('ef-to').value,st:ge('ef-st').value})">Filter</button></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="d-flex align-items-center justify-content-between px-3 py-2" style="background:var(--sur2);border-bottom:1px solid var(--bdr);border-radius:var(--r) var(--r) 0 0">
+      <span style="font-size:13px;color:var(--mu)">${data.length} record${data.length !== 1 ? 's' : ''}</span>
+    </div>
+    <div class="table-responsive"><table class="table mb-0">
+      <thead><tr>${cbTH()}<th>Date</th><th>Reference</th><th>Category</th><th>Vendor</th><th>Method</th><th class="text-end">Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`);
+  setTimeout(() => { if (expFilter.st && ge('ef-st')) ge('ef-st').value = expFilter.st; }, 0);
+}
+PAGES.expenses = () => showExpenses({});
+
+async function openExpModal(id = null) {
+  let d = { date: new Date().toISOString().slice(0,10), status:'paid', method:'bank_transfer' };
+  if (id) d = (await API.get('/expense')).find(e => e.id === id) || d;
+  ge('mc').innerHTML = `<div class="modal fade" id="dm" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">${id?'Edit':'Add'} Expense</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-md-4"><label class="form-label">Date *</label><input type="date" id="m-dt" class="form-control" value="${d.date||''}"></div>
+      <div class="col-md-4"><label class="form-label">Amount *</label><input type="number" step="0.01" id="m-amt" class="form-control" value="${d.amount||''}" placeholder="0.00"></div>
+      <div class="col-md-4"><label class="form-label">Status</label><select id="m-st" class="form-select"><option value="paid" ${d.status==='paid'?'selected':''}>Paid</option><option value="pending" ${d.status==='pending'?'selected':''}>Pending</option><option value="cancelled" ${d.status==='cancelled'?'selected':''}>Cancelled</option></select></div>
+      <div class="col-md-6"><label class="form-label">Category *</label><select id="m-cat" class="form-select">${coaOpts('expense')}</select></div>
+      <div class="col-md-6"><label class="form-label">Bank Account</label><select id="m-bnk" class="form-select">${bankOpts()}</select></div>
+      <div class="col-md-6"><label class="form-label">Vendor</label><input type="text" id="m-vnd" class="form-control" value="${d.vendor||''}" placeholder="Vendor / payee"></div>
+      <div class="col-md-6"><label class="form-label">Payment Method</label><select id="m-mth" class="form-select"><option value="bank_transfer" ${d.method==='bank_transfer'?'selected':''}>Bank Transfer</option><option value="cash" ${d.method==='cash'?'selected':''}>Cash</option><option value="check" ${d.method==='check'?'selected':''}>Check</option><option value="online" ${d.method==='online'?'selected':''}>Online</option><option value="credit_card" ${d.method==='credit_card'?'selected':''}>Credit Card</option></select></div>
+      <div class="col-12"><label class="form-label">Description</label><textarea id="m-dsc" class="form-control" rows="2">${d.desc||''}</textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" onclick="saveExp(${id||'null'})">Save Expense</button></div>
+  </div></div></div>`;
+  setTimeout(() => {
+    if (d.cat_id) ge('m-cat').value = d.cat_id;
+    if (d.bank_id) ge('m-bnk').value = d.bank_id;
+    new bootstrap.Modal(ge('dm')).show();
+  }, 10);
+}
+
+async function saveExp(id) {
+  const dt = ge('m-dt').value, amt = parseFloat(ge('m-amt').value), cat = parseInt(ge('m-cat').value);
+  if (!dt || !amt || amt <= 0 || !cat) { toast('Fill required fields', 'error'); return; }
+  const body = { date:dt, cat_id:cat, bank_id:parseInt(ge('m-bnk').value)||null, method:ge('m-mth').value, amount:amt, vendor:ge('m-vnd').value, desc:ge('m-dsc').value, status:ge('m-st').value };
+  try {
+    if (id) await API.put(`/expense/${id}`, body); else await API.post('/expense', body);
+    bootstrap.Modal.getInstance(ge('dm')).hide();
+    toast(id ? 'Expense updated' : 'Expense added');
+    showExpenses();
+  } catch (e) { toast('Save failed: ' + e.message, 'error'); }
+}
+
+async function delExp(id) {
+  if (!confirm('Delete this expense?')) return;
+  await API.del(`/expense/${id}`);
+  toast('Deleted', 'info');
+  showExpenses();
+}
+
+// ═══════════════════════════════════════════════════
+// TRANSACTIONS
+// ═══════════════════════════════════════════════════
+let txnFilter = {};
+async function showTransactions(f) {
+  if (f !== undefined) txnFilter = f;
+  bulkInit('txn');
+  const data = await API.get('/txn', txnFilter);
+  let rows = data.length
+    ? data.map(t => {
+        const dr = t.lines.reduce((s, l) => s + l.dr, 0);
+        const cr = t.lines.reduce((s, l) => s + l.cr, 0);
+        return `<tr data-id="${t.id}">${cbTD(t.id)}<td class="mono">${t.date}</td><td class="mono" style="font-size:11px;color:var(--ac)">${t.ref}</td><td>${badge(t.type,'b-'+t.type)}</td><td style="max-width:180px;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.desc}</td><td class="text-end mono ti">${fmt(dr)}</td><td class="text-end mono te">${fmt(cr)}</td><td>${badge(t.status,'b-'+t.status)}</td><td><button class="btn btn-sm btn-outline-secondary ic" onclick="viewTxn(${t.id})"><i class="bi bi-eye"></i></button></td></tr>`;
+      }).join('')
+    : `<tr><td colspan="9"><div class="empty"><i class="bi bi-arrow-left-right"></i><p>No transactions found</p></div></td></tr>`;
+
+  setPG(`
+  <div class="fbar mb-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-auto"><label class="form-label mb-1">From</label><input type="date" id="tf-fr" class="form-control form-control-sm" value="${txnFilter.fr||''}"></div>
+      <div class="col-auto"><label class="form-label mb-1">To</label><input type="date" id="tf-to" class="form-control form-control-sm" value="${txnFilter.to||''}"></div>
+      <div class="col-auto"><label class="form-label mb-1">Type</label><select id="tf-tp" class="form-select form-select-sm"><option value="">All</option><option value="income">Income</option><option value="expense">Expense</option><option value="journal">Journal</option></select></div>
+      <div class="col-auto"><label class="form-label mb-1">Search</label><input type="text" id="tf-q" class="form-control form-control-sm" value="${txnFilter.q||''}" placeholder="Ref or description..."></div>
+      <div class="col-auto"><label class="form-label mb-1">&nbsp;</label><div><button class="btn btn-sm btn-primary d-block" onclick="showTransactions({fr:ge('tf-fr').value,to:ge('tf-to').value,type:ge('tf-tp').value,q:ge('tf-q').value})">Search</button></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="d-flex align-items-center justify-content-between px-3 py-2" style="background:var(--sur2);border-bottom:1px solid var(--bdr);border-radius:var(--r) var(--r) 0 0">
+      <span style="font-size:13px;color:var(--mu)">${data.length} entries</span>
+    </div>
+    <div class="table-responsive"><table class="table mb-0">
+      <thead><tr>${cbTH()}<th>Date</th><th>Reference</th><th>Type</th><th>Description</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th>Status</th><th>View</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`);
+}
+PAGES.transactions = () => showTransactions({});
+
+async function viewTxn(id) {
+  const t = await API.get(`/txn/${id}`);
+  const dr = t.lines.reduce((s, l) => s + l.dr, 0), cr = t.lines.reduce((s, l) => s + l.cr, 0), bal = Math.abs(dr - cr) < 0.01;
+  ge('mc').innerHTML = `<div class="modal fade" id="dm" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Transaction: ${t.ref}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="row g-2 mb-3"><div class="col-md-3"><small class="text-muted d-block">Date</small><strong>${t.date}</strong></div><div class="col-md-3"><small class="text-muted d-block">Type</small>${badge(t.type,'b-'+t.type)}</div><div class="col-md-3"><small class="text-muted d-block">Status</small>${badge(t.status,'b-'+t.status)}</div><div class="col-md-3"><small class="text-muted d-block">Balanced</small><span class="${bal?'text-success':'text-danger'}">${bal?'✓ Yes':'✗ No'}</span></div></div>
+      <p style="font-size:13px;color:var(--mu)">${t.desc}</p>
+      <table class="table table-sm"><thead><tr><th>Account</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr></thead><tbody>
+        ${t.lines.map(l=>`<tr><td style="font-size:12px">${coaName(l.acc_id)}</td><td class="text-end mono ti">${l.dr>0?fmt(l.dr):'—'}</td><td class="text-end mono te">${l.cr>0?fmt(l.cr):'—'}</td></tr>`).join('')}
+        <tr style="font-weight:700;background:var(--sur2)"><td>TOTAL</td><td class="text-end mono ti">${fmt(dr)}</td><td class="text-end mono te">${fmt(cr)}</td></tr>
+      </tbody></table>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+  </div></div></div>`;
+  setTimeout(() => new bootstrap.Modal(ge('dm')).show(), 10);
+}
+
+function openJrnModal() {
+  ge('mc').innerHTML = `<div class="modal fade" id="dm" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">New Journal Entry</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="row g-3 mb-3">
+        <div class="col-md-3"><label class="form-label">Date *</label><input type="date" id="j-dt" class="form-control" value="${new Date().toISOString().slice(0,10)}"></div>
+        <div class="col-md-5"><label class="form-label">Description *</label><input type="text" id="j-dsc" class="form-control" placeholder="Journal entry description"></div>
+        <div class="col-md-4"><label class="form-label">Reference</label><input type="text" id="j-ref" class="form-control" placeholder="Auto-generated if blank"></div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2"><h6 class="mb-0">Lines</h6><button class="btn btn-sm btn-outline-primary" onclick="addJLine()"><i class="bi bi-plus"></i> Add Line</button></div>
+      <table class="table table-sm"><thead><tr><th>Account</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th>Note</th><th></th></tr></thead>
+      <tbody id="j-body">
+        <tr><td><select class="form-select form-select-sm j-acc">${coaOpts()}</select></td><td><input type="number" step="0.01" class="form-control form-control-sm text-end j-dr" placeholder="0.00" oninput="calcJ()"></td><td><input type="number" step="0.01" class="form-control form-control-sm text-end j-cr" placeholder="0.00" oninput="calcJ()"></td><td><input type="text" class="form-control form-control-sm j-nt"></td><td><button class="btn btn-sm btn-outline-danger ic" onclick="this.closest('tr').remove();calcJ()"><i class="bi bi-x"></i></button></td></tr>
+        <tr><td><select class="form-select form-select-sm j-acc">${coaOpts()}</select></td><td><input type="number" step="0.01" class="form-control form-control-sm text-end j-dr" placeholder="0.00" oninput="calcJ()"></td><td><input type="number" step="0.01" class="form-control form-control-sm text-end j-cr" placeholder="0.00" oninput="calcJ()"></td><td><input type="text" class="form-control form-control-sm j-nt"></td><td><button class="btn btn-sm btn-outline-danger ic" onclick="this.closest('tr').remove();calcJ()"><i class="bi bi-x"></i></button></td></tr>
+      </tbody></table>
+      <div class="d-flex justify-content-end gap-3 p-2" style="background:var(--sur2);border-radius:8px">
+        <span style="font-size:13px">Debit: <strong class="ti" id="j-td">$0.00</strong></span>
+        <span style="font-size:13px">Credit: <strong class="te" id="j-tc">$0.00</strong></span>
+        <span id="j-bal" style="font-size:13px;font-weight:700;color:var(--mu)">Unbalanced</span>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" onclick="saveJrn()">Post Entry</button></div>
+  </div></div></div>`;
+  setTimeout(() => new bootstrap.Modal(ge('dm')).show(), 10);
+}
+
+function addJLine() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><select class="form-select form-select-sm j-acc">${coaOpts()}</select></td><td><input type="number" step="0.01" class="form-control form-control-sm text-end j-dr" placeholder="0.00" oninput="calcJ()"></td><td><input type="number" step="0.01" class="form-control form-control-sm text-end j-cr" placeholder="0.00" oninput="calcJ()"></td><td><input type="text" class="form-control form-control-sm j-nt"></td><td><button class="btn btn-sm btn-outline-danger ic" onclick="this.closest('tr').remove();calcJ()"><i class="bi bi-x"></i></button></td>`;
+  ge('j-body').appendChild(tr);
+}
+
+function calcJ() {
+  let td = 0, tc = 0;
+  qsa('.j-dr').forEach(el => td += parseFloat(el.value) || 0);
+  qsa('.j-cr').forEach(el => tc += parseFloat(el.value) || 0);
+  ge('j-td').textContent = fmt(td); ge('j-tc').textContent = fmt(tc);
+  const bal = ge('j-bal'), ok = Math.abs(td - tc) < 0.01 && td > 0;
+  bal.textContent = ok ? '✓ Balanced' : '✗ Unbalanced'; bal.style.color = ok ? 'var(--gr)' : 'var(--rd)';
+}
+
+async function saveJrn() {
+  const dt = ge('j-dt').value, dsc = ge('j-dsc').value.trim();
+  if (!dt || !dsc) { toast('Date and description required', 'error'); return; }
+  const lines = [];
+  qsa('#j-body tr').forEach(tr => {
+    const acc = parseInt(qs('.j-acc', tr)?.value), dr = parseFloat(qs('.j-dr', tr)?.value) || 0, cr = parseFloat(qs('.j-cr', tr)?.value) || 0;
+    if (acc && (dr > 0 || cr > 0)) lines.push({ acc_id: acc, dr, cr, note: qs('.j-nt', tr)?.value || '' });
+  });
+  if (!lines.length) { toast('Add at least one line', 'error'); return; }
+  const td = lines.reduce((s, l) => s + l.dr, 0), tc = lines.reduce((s, l) => s + l.cr, 0);
+  if (Math.abs(td - tc) > 0.01) { toast('Must balance (Debit = Credit)', 'error'); return; }
+  try {
+    await API.post('/txn', { date: dt, ref: ge('j-ref').value || '', type: 'journal', desc: dsc, status: 'posted', lines });
+    bootstrap.Modal.getInstance(ge('dm')).hide();
+    toast('Journal entry posted');
+    showTransactions();
+  } catch (e) { toast('Failed: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════
+// COA
+// ═══════════════════════════════════════════════════
+async function showCOA() {
+  bulkInit('coa');
+  const all = await API.get('/coa');
+  const types = ['asset','liability','equity','revenue','expense'];
+  const tc = { asset:'b-asset', liability:'b-liability', equity:'b-equity', revenue:'b-revenue', expense:'b-expense' };
+  const ch = pid => all.filter(a => a.par === pid);
+  let html = '';
+  types.forEach(t => {
+    const roots = all.filter(a => !a.par && a.type === t);
+    if (!roots.length) return;
+    html += `<div class="coa-grp"><div class="coa-grp-hd">${badge(t.toUpperCase(), tc[t])}&nbsp;${t.charAt(0).toUpperCase()+t.slice(1)} Accounts<span class="ms-auto" style="font-size:12px;color:var(--mu)">${all.filter(a => a.type === t && !a.grp).length} leaf accounts</span></div>`;
+    roots.forEach(r => {
+      html += `<div class="coa-row" style="background:var(--sur2);padding-left:16px"><span class="d-flex align-items-center gap-2"><input type="checkbox" class="cb rcb" data-id="${r.id}" onchange="bulkToggle(${r.id})"><span class="mono text-muted" style="font-size:11px">${r.code}</span><strong>${r.name}</strong>${r.grp?' <span class="badge" style="background:#e2e6f0;color:var(--mu);font-size:10px">GROUP</span>':''}</span><div class="d-flex gap-1 align-items-center">${badge(r.status,'b-'+r.status)}<button class="btn btn-sm btn-outline-primary ic" onclick="openCOAModal(${r.id})"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger ic" onclick="delCOA(${r.id})"><i class="bi bi-trash"></i></button></div></div>`;
+      ch(r.id).forEach(c2 => {
+        html += `<div class="coa-row" style="padding-left:40px"><span class="d-flex align-items-center gap-2"><input type="checkbox" class="cb rcb" data-id="${c2.id}" onchange="bulkToggle(${c2.id})"><span class="mono text-muted" style="font-size:11px">${c2.code}</span>${c2.grp ? `<strong>${c2.name}</strong>` : c2.name}${c2.grp?' <span class="badge" style="background:#e2e6f0;color:var(--mu);font-size:10px">GROUP</span>':''}</span><div class="d-flex gap-1 align-items-center">${badge(c2.status,'b-'+c2.status)}<button class="btn btn-sm btn-outline-primary ic" onclick="openCOAModal(${c2.id})"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger ic" onclick="delCOA(${c2.id})"><i class="bi bi-trash"></i></button></div></div>`;
+        ch(c2.id).forEach(c3 => {
+          html += `<div class="coa-row" style="padding-left:64px"><span class="d-flex align-items-center gap-2"><input type="checkbox" class="cb rcb" data-id="${c3.id}" onchange="bulkToggle(${c3.id})"><span class="mono text-muted" style="font-size:11px">${c3.code}</span>${c3.name}</span><div class="d-flex gap-1">${badge(c3.status,'b-'+c3.status)}<button class="btn btn-sm btn-outline-primary ic" onclick="openCOAModal(${c3.id})"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger ic" onclick="delCOA(${c3.id})"><i class="bi bi-trash"></i></button></div></div>`;
+        });
+      });
+    });
+    html += '</div>';
+  });
+  setPG(`<div class="d-flex justify-content-between align-items-center mb-3"><span style="font-size:13px;color:var(--mu)">${all.length} accounts total</span><button class="btn btn-sm btn-outline-secondary" onclick="bulkAll(true)"><i class="bi bi-check-all me-1"></i>Select All</button></div>${html || '<div class="empty"><i class="bi bi-diagram-3"></i><p>No accounts found</p></div>'}`);
+}
+PAGES.coa = showCOA;
+
+async function openCOAModal(id = null) {
+  const all = CACHE.coa;
+  const d = id ? all.find(a => a.id === id) || {} : { status: 'active', type: 'expense' };
+  const pOpts = '<option value="">— No Parent —</option>' + all.map(a => `<option value="${a.id}" ${d.par == a.id ? 'selected' : ''}>[${a.code}] ${a.name}</option>`).join('');
+  ge('mc').innerHTML = `<div class="modal fade" id="dm" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">${id?'Edit':'Add'} Account</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-md-5"><label class="form-label">Code *</label><input type="text" id="m-cd" class="form-control" value="${d.code||''}" placeholder="e.g. 5210"></div>
+      <div class="col-md-7"><label class="form-label">Name *</label><input type="text" id="m-nm" class="form-control" value="${d.name||''}" placeholder="Account name"></div>
+      <div class="col-md-6"><label class="form-label">Type *</label><select id="m-tp" class="form-select">${['asset','liability','equity','revenue','expense'].map(t=>`<option value="${t}" ${d.type===t?'selected':''}>${t.charAt(0).toUpperCase()+t.slice(1)}</option>`).join('')}</select></div>
+      <div class="col-md-6"><label class="form-label">Status</label><select id="m-st" class="form-select"><option value="active" ${d.status==='active'?'selected':''}>Active</option><option value="inactive">Inactive</option></select></div>
+      <div class="col-12"><label class="form-label">Parent Account</label><select id="m-par" class="form-select">${pOpts}</select></div>
+      <div class="col-12"><div class="form-check mt-1"><input type="checkbox" id="m-grp" class="form-check-input" ${d.grp?'checked':''}><label class="form-check-label" for="m-grp">Group / header account</label></div></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" onclick="saveCOA(${id||'null'})">Save Account</button></div>
+  </div></div></div>`;
+  setTimeout(() => new bootstrap.Modal(ge('dm')).show(), 10);
+}
+
+async function saveCOA(id) {
+  const code = ge('m-cd').value.trim(), name = ge('m-nm').value.trim();
+  if (!code || !name) { toast('Code and name required', 'error'); return; }
+  const pv = ge('m-par').value;
+  const body = { code, name, type: ge('m-tp').value, par: pv ? parseInt(pv) : null, status: ge('m-st').value, grp: ge('m-grp').checked };
+  try {
+    if (id) await API.put(`/coa/${id}`, body); else await API.post('/coa', body);
+    await loadCache();
+    bootstrap.Modal.getInstance(ge('dm')).hide();
+    toast(id ? 'Account updated' : 'Account added');
+    showCOA();
+  } catch (e) { toast('Save failed: ' + e.message, 'error'); }
+}
+
+async function delCOA(id) {
+  if (!confirm('Delete this account?')) return;
+  await API.del(`/coa/${id}`);
+  await loadCache();
+  toast('Deleted', 'info');
+  showCOA();
+}
+
+// ═══════════════════════════════════════════════════
+// BANK
+// ═══════════════════════════════════════════════════
+async function showBank() {
+  bulkInit('bank');
+  const data = await API.get('/bank');
+  let rows = data.map(b => `<tr data-id="${b.id}">${cbTD(b.id)}<td><strong>${b.name}</strong></td><td class="mono">${b.number||'—'}</td><td>${b.bank_name||'—'}</td><td>${badge(b.type,'b-'+b.type)}</td><td class="text-end mono">${fmt(b.open_bal)}</td><td class="text-end mono ti">${fmt(b.cur_bal)}</td><td>${badge(b.status,'b-'+b.status)}</td><td><div class="d-flex gap-1"><button class="btn btn-sm btn-outline-primary ic" onclick="openBankModal(${b.id})"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger ic" onclick="delBank(${b.id})"><i class="bi bi-trash"></i></button></div></td></tr>`).join('');
+  setPG(`
+  <div class="row g-3 mb-4">${data.map(b=>`<div class="col-md-4"><div class="kpi ${b.type==='cash'?'kpi-c':'kpi-p'}"><div class="kpi-ico"><i class="bi bi-${b.type==='cash'?'cash-stack':'bank2'}"></i></div><div class="kpi-lb">${b.name}</div><div class="kpi-val">${fmt(b.cur_bal)}</div><div class="kpi-delta">${badge(b.type,'b-'+b.type)} ${badge(b.status,'b-'+b.status)}</div></div></div>`).join('')}</div>
+  <div class="card">
+    <div class="d-flex align-items-center justify-content-between px-3 py-2" style="background:var(--sur2);border-bottom:1px solid var(--bdr);border-radius:var(--r) var(--r) 0 0">
+      <span style="font-size:13px;color:var(--mu)">${data.length} account${data.length!==1?'s':''}</span>
+    </div>
+    <div class="table-responsive"><table class="table mb-0">
+      <thead><tr>${cbTH()}<th>Account Name</th><th>Number</th><th>Bank</th><th>Type</th><th class="text-end">Opening Bal.</th><th class="text-end">Current Bal.</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows||`<tr><td colspan="9"><div class="empty"><i class="bi bi-bank2"></i><p>No bank accounts</p></div></td></tr>`}</tbody>
+    </table></div>
+  </div>`);
+}
+PAGES.bank = showBank;
+
+async function openBankModal(id = null) {
+  const d = id ? (await API.get('/bank')).find(b => b.id === id) || {} : { type:'bank', status:'active', open_bal:0, cur_bal:0 };
+  ge('mc').innerHTML = `<div class="modal fade" id="dm" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">${id?'Edit':'Add'} Bank Account</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="row g-3">
+      <div class="col-12"><label class="form-label">Account Name *</label><input type="text" id="m-nm" class="form-control" value="${d.name||''}" placeholder="e.g. Main Checking Account"></div>
+      <div class="col-md-6"><label class="form-label">Account Number</label><input type="text" id="m-num" class="form-control" value="${d.number||''}" placeholder="****-1234"></div>
+      <div class="col-md-6"><label class="form-label">Bank Name</label><input type="text" id="m-bnm" class="form-control" value="${d.bank_name||''}" placeholder="Bank name"></div>
+      <div class="col-md-4"><label class="form-label">Type</label><select id="m-tp" class="form-select"><option value="bank" ${d.type==='bank'?'selected':''}>Bank</option><option value="cash" ${d.type==='cash'?'selected':''}>Cash</option><option value="mobile_money">Mobile Money</option></select></div>
+      <div class="col-md-4"><label class="form-label">Opening Balance</label><input type="number" step="0.01" id="m-ob" class="form-control" value="${d.open_bal||0}"></div>
+      <div class="col-md-4"><label class="form-label">Current Balance</label><input type="number" step="0.01" id="m-cb" class="form-control" value="${d.cur_bal||0}"></div>
+      <div class="col-12"><label class="form-label">Status</label><select id="m-st" class="form-select"><option value="active" ${d.status==='active'?'selected':''}>Active</option><option value="inactive">Inactive</option></select></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" onclick="saveBank(${id||'null'})">Save</button></div>
+  </div></div></div>`;
+  setTimeout(() => new bootstrap.Modal(ge('dm')).show(), 10);
+}
+
+async function saveBank(id) {
+  const nm = ge('m-nm').value.trim();
+  if (!nm) { toast('Name required', 'error'); return; }
+  const body = { name:nm, number:ge('m-num').value, bank_name:ge('m-bnm').value, type:ge('m-tp').value, open_bal:parseFloat(ge('m-ob').value)||0, cur_bal:parseFloat(ge('m-cb').value)||0, status:ge('m-st').value };
+  try {
+    if (id) await API.put(`/bank/${id}`, body); else await API.post('/bank', body);
+    await loadCache();
+    bootstrap.Modal.getInstance(ge('dm')).hide();
+    toast('Bank account saved');
+    showBank();
+  } catch (e) { toast('Save failed: ' + e.message, 'error'); }
+}
+
+async function delBank(id) {
+  if (!confirm('Delete this bank account?')) return;
+  await API.del(`/bank/${id}`);
+  await loadCache();
+  toast('Deleted', 'info');
+  showBank();
+}
+
+// ═══════════════════════════════════════════════════
+// BUDGETS
+// ═══════════════════════════════════════════════════
+let budYear = 2024;
+async function showBudgets(yr) {
+  if (yr !== undefined) budYear = yr;
+  bulkInit('bud');
+  const [buds, incs, exps] = await Promise.all([
+    API.get('/budget', { year: budYear }),
+    API.get('/income'),
+    API.get('/expense')
+  ]);
+  const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const getAct = (aid, m) => {
+    const ym = `${budYear}-${String(m).padStart(2,'0')}`;
+    const acc = CACHE.coa.find(a => a.id === aid);
+    if (acc && acc.type === 'revenue') return incs.filter(i => i.acc_id === aid && i.date.startsWith(ym) && i.status === 'received').reduce((s, i) => s + i.amount, 0);
+    return exps.filter(e => e.cat_id === aid && e.date.startsWith(ym) && e.status === 'paid').reduce((s, e) => s + e.amount, 0);
+  };
+  const grp = {};
+  buds.forEach(b => { if (!grp[b.aid]) grp[b.aid] = []; grp[b.aid][b.month - 1] = b; });
+
+  let rows = '';
+  Object.keys(grp).forEach(aid => {
+    const arr = grp[aid];
+    const ytBud = arr.reduce((s, b) => s + (b ? b.amount : 0), 0);
+    const ytAct = Array.from({ length: 12 }, (_, i) => getAct(+aid, i + 1)).reduce((a, b) => a + b, 0);
+    const allIds = arr.filter(Boolean).map(b => b.id);
+    const cells = arr.map((b, i) => {
+      const act = getAct(+aid, i + 1);
+      return `<td class="text-end mono" style="font-size:11px;color:${b && act > b.amount ? 'var(--rd)' : act > 0 ? 'var(--gr)' : 'var(--mu)'}">${b ? fmt(b.amount) : '—'}</td>`;
+    }).join('');
+    rows += `<tr data-id="${allIds[0]||0}"><td class="td-cb"><input type="checkbox" class="cb bud-rcb" data-ids='${JSON.stringify(allIds)}' onchange="budRowCb(this)"></td><td style="font-size:12px">${coaName(+aid)}</td>${cells}<td class="text-end mono">${fmt(ytBud)}</td><td class="text-end mono ${ytAct > ytBud ? 'te' : 'ti'}">${fmt(ytAct)}</td><td><button class="btn btn-sm btn-outline-primary ic" onclick="openBudModal(${aid},${budYear})"><i class="bi bi-pencil"></i></button></td></tr>`;
+  });
+
+  setPG(`
+  <div class="card">
+    <div class="d-flex align-items-center justify-content-between px-3 py-2" style="background:var(--sur2);border-bottom:1px solid var(--bdr);border-radius:var(--r) var(--r) 0 0">
+      <div class="d-flex align-items-center gap-3">
+        <strong style="font-size:13px">Budget Plan — ${budYear}</strong>
+        <button class="btn btn-sm btn-outline-secondary py-0" onclick="showBudgets(${budYear-1})">← ${budYear-1}</button>
+        <button class="btn btn-sm btn-outline-secondary py-0" onclick="showBudgets(${budYear+1})">${budYear+1} →</button>
+      </div>
+    </div>
+    <div class="table-responsive"><table class="table table-sm mb-0">
+      <thead><tr><th class="th-cb"><input type="checkbox" id="bud-sa" class="cb" onchange="budSelectAll(this.checked)"></th><th>Account</th>${mons.map(m=>`<th class="text-end" style="font-size:10px">${m}</th>`).join('')}<th class="text-end">Budget</th><th class="text-end">Actual</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="16"><div class="empty"><i class="bi bi-pie-chart"></i><p>No budgets for ${budYear}</p></div></td></tr>`}</tbody>
+    </table></div>
+  </div>`);
+}
+PAGES.budgets = () => showBudgets(budYear);
+
+function budRowCb(cb) {
+  const ids = JSON.parse(cb.dataset.ids || '[]');
+  ids.forEach(id => { if (cb.checked) BULK.ids.add(+id); else BULK.ids.delete(+id); });
+  const row = cb.closest('tr'); if (row) row.classList.toggle('sel', cb.checked);
+  bulkRefresh();
+}
+
+function budSelectAll(checked) {
+  qsa('.bud-rcb').forEach(cb => {
+    cb.checked = checked;
+    const ids = JSON.parse(cb.dataset.ids || '[]');
+    ids.forEach(id => { if (checked) BULK.ids.add(+id); else BULK.ids.delete(+id); });
+    const row = cb.closest('tr'); if (row) row.classList.toggle('sel', checked);
+  });
+  bulkRefresh();
+}
+
+async function openBudModal(aid = null, yr = 2024) {
+  const existing = aid ? (await API.get('/budget', { year: yr })).filter(b => b.aid === +aid) : [];
+  const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  ge('mc').innerHTML = `<div class="modal fade" id="dm" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Set Monthly Budget</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label">Account *</label><select id="m-acc" class="form-select">${coaOpts()}</select></div>
+        <div class="col-md-3"><label class="form-label">Year *</label><input type="number" id="m-yr" class="form-control" value="${yr}"></div>
+        <div class="col-md-3"><label class="form-label">Apply to All Months</label><div class="input-group input-group-sm"><input type="number" step="0.01" id="m-all" class="form-control" placeholder="0.00"><button class="btn btn-outline-secondary" onclick="applyBudAll()">Apply</button></div></div>
+      </div>
+      <div class="row g-2">${mons.map((m, i) => { const b = existing.find(x => x.month === i + 1); return `<div class="col-md-3 col-4"><label class="form-label" style="font-size:11px">${m}</label><input type="number" step="0.01" id="bm-${i+1}" class="form-control form-control-sm" value="${b ? b.amount : ''}" placeholder="0.00"></div>`; }).join('')}</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" onclick="saveBud()">Save Budget</button></div>
+  </div></div></div>`;
+  setTimeout(() => { if (aid) ge('m-acc').value = aid; new bootstrap.Modal(ge('dm')).show(); }, 10);
+}
+
+function applyBudAll() { const v = ge('m-all').value; for (let m = 1; m <= 12; m++) { const el = ge(`bm-${m}`); if (el) el.value = v; } }
+
+async function saveBud() {
+  const aid = parseInt(ge('m-acc').value), yr = parseInt(ge('m-yr').value);
+  if (!aid || !yr) { toast('Account and year required', 'error'); return; }
+  const months = Array.from({ length: 12 }, (_, i) => parseFloat(ge(`bm-${i+1}`)?.value) || 0);
+  try {
+    await API.post('/budget/year', { aid, year: yr, months });
+    bootstrap.Modal.getInstance(ge('dm')).hide();
+    toast('Budget saved');
+    showBudgets(yr);
+  } catch (e) { toast('Save failed: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════
+// REPORTS (P&L, Income, Expense, Balance Sheet, etc.)
+// ═══════════════════════════════════════════════════
+function rHdr(title, sub) { return `<div class="rh"><div class="rh-title">MediBill Finance, LLC</div><div class="rh-sub">${title}</div><div class="rh-sub">${sub}</div></div>`; }
+function rFilters(id) {
+  const y = new Date().getFullYear();
+  return `<div class="fbar np mb-3"><div class="row g-2 align-items-end">
+    <div class="col-auto"><label class="form-label mb-1">From</label><input type="date" id="${id}-fr" class="form-control form-control-sm" value="${y}-01-01"></div>
+    <div class="col-auto"><label class="form-label mb-1">To</label><input type="date" id="${id}-to" class="form-control form-control-sm" value="${y}-12-31"></div>
+    <div class="col-auto"><label class="form-label mb-1">&nbsp;</label><div><button class="btn btn-sm btn-primary d-block" onclick="PAGES['${CUR}']&&PAGES['${CUR}']()">Generate</button></div></div>
+  </div></div>`;
+}
+function gf(id) {
+  const y = new Date().getFullYear();
+  return { fr: ge(`${id}-fr`)?.value || `${y}-01-01`, to: ge(`${id}-to`)?.value || `${y}-12-31` };
+}
+
+PAGES['rep-pnl'] = async function() {
+  setPG(rFilters('pnl') + '<div id="rb"></div>');
+  setTimeout(async () => {
+    const f = gf('pnl');
+    const [incs, exps] = await Promise.all([API.get('/income', { fr: f.fr, to: f.to }), API.get('/expense', { fr: f.fr, to: f.to })]);
+    const ri = incs.filter(i => i.status === 'received'), re = exps.filter(e => e.status === 'paid');
+    const tI = ri.reduce((s, i) => s + i.amount, 0), tE = re.reduce((s, e) => s + e.amount, 0), np = tI - tE;
+    const iAcc = {}, eAcc = {};
+    ri.forEach(i => iAcc[i.acc_id] = (iAcc[i.acc_id] || 0) + i.amount);
+    re.forEach(e => eAcc[e.cat_id] = (eAcc[e.cat_id] || 0) + e.amount);
+    const mg = tI > 0 ? ((np / tI) * 100).toFixed(1) : 0;
+    ge('rb').innerHTML = `<div class="card" style="max-width:700px;margin:0 auto"><div class="card-body">
+      ${rHdr('Profit & Loss Statement', f.fr + ' to ' + f.to)}
+      <div class="rs">REVENUE</div>
+      ${Object.entries(iAcc).map(([id, amt]) => `<div class="rl"><span>${coaName(+id)}</span><span class="mono ti">${fmt(amt)}</span></div>`).join('') || '<div class="rl" style="color:var(--mu)">No income this period</div>'}
+      <div class="rl rg"><span>TOTAL REVENUE</span><span class="mono ti">${fmt(tI)}</span></div>
+      <div class="rs" style="color:var(--rd)">EXPENSES</div>
+      ${Object.entries(eAcc).map(([id, amt]) => `<div class="rl"><span>${coaName(+id)}</span><span class="mono te">${fmt(amt)}</span></div>`).join('') || '<div class="rl" style="color:var(--mu)">No expenses this period</div>'}
+      <div class="rl rg"><span>TOTAL EXPENSES</span><span class="mono te">(${fmt(tE)})</span></div>
+      <div class="rl rt"><span>NET PROFIT / (LOSS)</span><span class="mono" style="font-size:17px;color:${np >= 0 ? 'var(--ac)' : 'var(--rd)'}">${np >= 0 ? fmt(np) : '(' + fmt(-np) + ')'}</span></div>
+      <div style="text-align:center;padding:12px;color:var(--mu);font-size:12px">Profit Margin: <strong style="color:var(--ac)">${mg}%</strong></div>
+    </div></div>`;
+  }, 50);
+};
+
+PAGES['rep-income'] = async function() {
+  setPG(rFilters('ri') + '<div id="rb"></div>');
+  setTimeout(async () => {
+    const f = gf('ri');
+    const data = await API.get('/income', { fr: f.fr, to: f.to });
+    const total = data.reduce((s, i) => s + i.amount, 0);
+    const bySrc = {};
+    data.forEach(i => bySrc[i.src_type] = (bySrc[i.src_type] || 0) + i.amount);
+    ge('rb').innerHTML = `
+      <div class="row g-3 mb-3">${Object.entries(bySrc).map(([k,v])=>`<div class="col-md-3"><div class="kpi kpi-i"><div class="kpi-lb">${k}</div><div class="kpi-val ti">${fmt(v)}</div></div></div>`).join('')}</div>
+      <div class="card">${rHdr('Income Report', f.fr + ' to ' + f.to)}
+        <div class="table-responsive"><table class="table mb-0">
+          <thead><tr><th>Date</th><th>Reference</th><th>Source</th><th>Client</th><th>Account</th><th>Method</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+          <tbody>${data.map(i=>`<tr><td class="mono">${i.date}</td><td class="mono" style="color:var(--ac);font-size:11px">${i.ref}</td><td>${badge(i.src_type,'b-'+i.src_type)}</td><td>${i.client||'—'}</td><td style="font-size:11px;color:var(--mu)">${coaName(i.acc_id)}</td><td style="font-size:11px">${i.method.replace(/_/g,' ')}</td><td class="text-end mono ti">${fmt(i.amount)}</td><td>${badge(i.status,'b-'+i.status)}</td></tr>`).join('')}
+          <tr style="font-weight:700;background:var(--acl)"><td colspan="6" class="text-end">TOTAL</td><td class="text-end mono" style="color:var(--ac);font-size:15px">${fmt(total)}</td><td></td></tr>
+          </tbody></table></div>
+      </div>`;
+  }, 50);
+};
+
+PAGES['rep-expense'] = async function() {
+  setPG(rFilters('re') + '<div id="rb"></div>');
+  setTimeout(async () => {
+    const f = gf('re');
+    const data = await API.get('/expense', { fr: f.fr, to: f.to });
+    const total = data.reduce((s, e) => s + e.amount, 0);
+    const byCat = {}; data.forEach(e => byCat[e.cat_id] = (byCat[e.cat_id] || 0) + e.amount);
+    const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    ge('rb').innerHTML = `
+      <div class="row g-3 mb-3">
+        <div class="col-md-3"><div class="kpi kpi-e"><div class="kpi-lb">Total</div><div class="kpi-val te">${fmt(total)}</div></div></div>
+        <div class="col-md-3"><div class="kpi"><div class="kpi-lb">Records</div><div class="kpi-val">${data.length}</div></div></div>
+        <div class="col-md-6"><div class="kpi"><div class="kpi-lb">Top Category</div><div class="kpi-val" style="font-size:16px">${sorted.length ? coaName(+sorted[0][0]).replace(/\[.*?\] /, '') : '—'}</div></div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-4"><div class="card"><div class="card-hd">By Category</div><div class="card-body">
+          ${sorted.map(([id, amt])=>`<div class="mb-2"><div class="d-flex justify-content-between mb-1"><span style="font-size:12px">${coaName(+id).replace(/\[.*?\] /,'')}</span><span class="mono" style="font-size:11px">${fmt(amt)}</span></div><div class="progress"><div class="progress-bar bg-danger" style="width:${total > 0 ? (amt/total*100).toFixed(0) : 0}%"></div></div></div>`).join('')}
+        </div></div></div>
+        <div class="col-md-8"><div class="card">${rHdr('Expense Report', f.fr + ' to ' + f.to)}
+          <div class="table-responsive"><table class="table mb-0">
+            <thead><tr><th>Date</th><th>Ref</th><th>Category</th><th>Vendor</th><th>Method</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+            <tbody>${data.map(e=>`<tr><td class="mono">${e.date}</td><td class="mono" style="font-size:11px;color:var(--ac)">${e.ref}</td><td style="font-size:11px">${coaName(e.cat_id)}</td><td>${e.vendor||'—'}</td><td style="font-size:11px">${e.method.replace(/_/g,' ')}</td><td class="text-end mono te">${fmt(e.amount)}</td><td>${badge(e.status,'b-'+e.status)}</td></tr>`).join('')}
+            <tr style="font-weight:700;background:var(--rdl)"><td colspan="5" class="text-end">TOTAL</td><td class="text-end mono" style="color:var(--rd);font-size:15px">${fmt(total)}</td><td></td></tr>
+            </tbody></table></div>
+        </div></div>
+      </div>`;
+  }, 50);
+};
+
+PAGES['rep-monthly'] = async function() {
+  const y = new Date().getFullYear();
+  setPG(`<div class="fbar mb-3"><div class="row g-2 align-items-end"><div class="col-auto"><label class="form-label mb-1">Year</label><input type="number" id="ms-yr" class="form-control form-control-sm" value="${y}" style="width:90px"></div><div class="col-auto"><label class="form-label mb-1">&nbsp;</label><div><button class="btn btn-sm btn-primary d-block" onclick="PAGES['rep-monthly']&&PAGES['rep-monthly']()">Generate</button></div></div></div></div><div id="rb"></div>`);
+  setTimeout(async () => {
+    const yr = parseInt(ge('ms-yr')?.value) || y;
+    const [incs, exps] = await Promise.all([API.get('/income', { fr:`${yr}-01-01`, to:`${yr}-12-31` }), API.get('/expense', { fr:`${yr}-01-01`, to:`${yr}-12-31` })]);
+    const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const rows = mons.map((m, i) => {
+      const mm = String(i+1).padStart(2,'0');
+      const inc = incs.filter(x => x.date.startsWith(`${yr}-${mm}-`) && x.status === 'received').reduce((s,x) => s+x.amount, 0);
+      const exp = exps.filter(x => x.date.startsWith(`${yr}-${mm}-`) && x.status === 'paid').reduce((s,x) => s+x.amount, 0);
+      return { m, inc, exp, net: inc - exp };
+    });
+    const tI = rows.reduce((s, r) => s + r.inc, 0), tE = rows.reduce((s, r) => s + r.exp, 0);
+    ge('rb').innerHTML = `
+      <div class="row g-3 mb-3">
+        <div class="col-md-4"><div class="kpi kpi-i"><div class="kpi-lb">YTD Revenue</div><div class="kpi-val ti">${fmt(tI)}</div></div></div>
+        <div class="col-md-4"><div class="kpi kpi-e"><div class="kpi-lb">YTD Expenses</div><div class="kpi-val te">${fmt(tE)}</div></div></div>
+        <div class="col-md-4"><div class="kpi kpi-p"><div class="kpi-lb">YTD Net Profit</div><div class="kpi-val" style="color:var(--ac)">${fmt(tI-tE)}</div></div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-7"><div class="card"><div class="card-hd">Monthly Trend — ${yr}</div><div class="card-body"><canvas id="msC" style="max-height:240px"></canvas></div></div></div>
+        <div class="col-md-5"><div class="card">${rHdr('Monthly Summary', 'Year ' + yr)}
+          <div class="table-responsive"><table class="table table-sm mb-0">
+            <thead><tr><th>Month</th><th class="text-end">Revenue</th><th class="text-end">Expenses</th><th class="text-end">Net</th></tr></thead>
+            <tbody>${rows.map(r=>`<tr><td style="font-weight:600">${r.m}</td><td class="text-end mono ti" style="font-size:12px">${r.inc>0?fmt(r.inc):'—'}</td><td class="text-end mono te" style="font-size:12px">${r.exp>0?fmt(r.exp):'—'}</td><td class="text-end mono" style="font-size:12px;color:${r.net>=0?'var(--ac)':'var(--rd)'}">${r.net!==0?r.net>=0?fmt(r.net):'('+fmt(-r.net)+')':'—'}</td></tr>`).join('')}
+            <tr style="font-weight:800;background:var(--sur2)"><td>TOTAL</td><td class="text-end mono ti">${fmt(tI)}</td><td class="text-end mono te">${fmt(tE)}</td><td class="text-end mono" style="color:var(--ac)">${fmt(tI-tE)}</td></tr>
+            </tbody></table></div>
+        </div></div>
+      </div>`;
+    dChart('ms');
+    charts.ms = new Chart(ge('msC').getContext('2d'), {
+      data: { labels: mons, datasets: [
+        { type:'bar', label:'Revenue', data:rows.map(r=>r.inc), backgroundColor:'rgba(5,150,105,.65)', borderRadius:5 },
+        { type:'bar', label:'Expenses', data:rows.map(r=>r.exp), backgroundColor:'rgba(220,38,38,.55)', borderRadius:5 },
+        { type:'line', label:'Net Profit', data:rows.map(r=>r.net), borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,.08)', borderWidth:2.5, tension:.4, fill:true, pointRadius:4 }
+      ]},
+      options: { responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{font:{size:11},usePointStyle:true}}}, scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:10},callback:v=>'$'+(v/1000).toFixed(0)+'K'}}} }
+    });
+  }, 50);
+};
+
+// Stub remaining reports with "coming soon" until wired up
+['rep-bs','rep-tb','rep-cf','rep-bva'].forEach(p => {
+  PAGES[p] = async function() {
+    setPG('<div class="empty"><i class="bi bi-bar-chart-line"></i><p>Report coming soon — wire up in routes/txn.js</p></div>');
+  };
+});
+
+// ═══════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════
+(async () => {
+  await loadCache();
+  go('dashboard');
+})();
+</script>
+</body>
+</html>
